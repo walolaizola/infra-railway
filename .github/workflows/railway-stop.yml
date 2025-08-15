@@ -1,0 +1,24 @@
+name: railway-stop
+on:
+  workflow_dispatch: {}
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Railway CLI
+        run: curl -fsSL https://railway.app/install.sh | sh
+      - name: Export PATH
+        run: echo "$HOME/.railway/bin" >> $GITHUB_PATH
+      - name: Auth with Railway
+        run: railway login --browserless --token "$RAILWAY_TOKEN"
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      - name: Link project
+        run: railway link --project "$RAILWAY_PROJECT_ID"
+        env:
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+      - name: Stop Primary
+        run: railway down --service "Primary"
+      - name: Stop Worker
+        run: railway down --service "Worker"
